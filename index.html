@@ -263,6 +263,22 @@ h1{font-weight:800}
 #consent .lnk{text-decoration:underline;color:#cfe0d1;margin-inline-start:.3rem}
 #consent .ok{background:#fff;color:#3D3B36;font-weight:700;padding:.45rem 1.1rem;border-radius:9999px}
 #consent .no{color:#fff;font-weight:600;padding:.45rem .9rem}
+
+/* ===== PAGE MODE: every layer (cart, sizes, account, orders, product, story, legal) is a standalone page. The main store is hidden completely while a page is open. ===== */
+html.pg #topbar,html.pg #hero-slider,html.pg #hero-static,html.pg #features,html.pg #products,html.pg #info,html.pg #contact,html.pg #wa-fab{display:none!important}
+html.pg body{overflow:auto!important}
+html.pg #pdp,html.pg #order-page,html.pg #acct-modal,html.pg #story-modal,html.pg #size-modal,html.pg #cart-drawer{top:0!important}
+html.pg #toast{z-index:90}
+/* cart: full page instead of a side drawer */
+#cart-drawer{background:var(--cotton)}
+#cart-drawer>div:first-child{display:none!important}
+#cart-drawer>div:last-child{left:0!important;right:0!important;margin:0 auto!important;max-width:44rem!important;width:100%!important;box-shadow:none!important}
+/* size guide: full page instead of a centered popup */
+#size-modal{background:var(--cotton);display:block;padding:0;overflow-y:auto}
+#size-body{max-width:42rem;margin:0 auto;border-radius:0;max-height:none;min-height:100%;overflow:visible}
+/* account: no dimmed backdrop, plain page */
+#acct-modal>div:first-child{display:none!important}
+#acct-modal{background:var(--cotton)}
 </style>
 <link rel="canonical" href="https://salis-store-eg.vercel.app/">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://salis-store-eg.vercel.app/#org","name":"سَلِسْ | Salis","url":"https://salis-store-eg.vercel.app/","logo":"https://salis-store-eg.vercel.app/icon.svg","image":"https://salis-store-eg.vercel.app/og.png","description":"ملابس داخلية وبوكسرات قطن مصري 100%. الدفع عند الاستلام لجميع محافظات مصر.","areaServed":"EG"},{"@type":"WebSite","url":"https://salis-store-eg.vercel.app/","name":"سَلِسْ | Salis","inLanguage":["ar","en"]}]}</script>
@@ -2119,6 +2135,25 @@ function setConsent(v) { try { localStorage.setItem('salis_consent', v ? '1' : '
   const so = showOrderSuccess;
   showOrderSuccess = function (id) { if (id) { try { Ads.ev('Purchase', { currency: 'EGP', value: Number(window.__ordTotal) || 0 }); } catch (e) {} } return so.apply(this, arguments); };
   Ads.init();
+})();
+
+/* ===== PAGE MODE controller: shows one page at a time and hides the main store behind it; restores the scroll position when you go back ===== */
+(function () {
+  const ids = ['cart-drawer', 'order-page', 'acct-modal', 'pdp', 'size-modal', 'story-modal'];
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const root = document.documentElement;
+  let saved = 0, active = null;
+  const openEl = () => els.find(e => !e.classList.contains('hidden')) || null;
+  const sync = () => {
+    const cur = openEl(), was = root.classList.contains('pg');
+    if (cur && !was) { saved = window.scrollY || document.documentElement.scrollTop || 0; root.classList.add('pg'); window.scrollTo(0, 0); }
+    else if (!cur && was) { root.classList.remove('pg'); window.scrollTo(0, saved); requestAnimationFrame(() => window.scrollTo(0, saved)); }
+    if (cur && cur !== active) { cur.scrollTop = 0; window.scrollTo(0, 0); }
+    active = cur;
+  };
+  const mo = new MutationObserver(sync);
+  els.forEach(e => mo.observe(e, { attributes: true, attributeFilter: ['class'] }));
+  sync();
 })();
 </script>
 <div id="consent" class="hidden" role="dialog" aria-label="الخصوصية"><p>بنستخدم أدوات قياس إعلانات (Meta Pixel) عشان نعرف الإعلانات بتجيب نتيجة. موافق؟</p><div><button type="button" class="ok" onclick="setConsent(1)">موافق</button><button type="button" class="no" onclick="setConsent(0)">لأ</button></div></div>
