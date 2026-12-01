@@ -600,7 +600,7 @@ h1{font-weight:800}
                 : (out ? 'bg-cotton text-earth-light border-cotton-border opacity-40 line-through cursor-not-allowed'
                        : 'bg-cotton text-earth border-cotton-border hover:border-sage');
             const low = left > 0 && left <= 3 ? `<span class="block text-[9px] font-semibold text-red-500 font-arabic">باقي ${left}</span>` : '';
-            return `<button ${out ? 'disabled' : ''} onclick="selectSize(${product.id}, '${size}')" class="tap-size px-3 py-1 rounded-lg text-xs font-en font-bold border transition-all ${cls}">${esc(size)}${low}</button>`;
+            return `<button ${out ? 'disabled' : ''} data-sx="size" data-pid="${product.id}" data-size="${esc(size)}" class="tap-size px-3 py-1 rounded-lg text-xs font-en font-bold border transition-all ${cls}">${esc(size)}${low}</button>`;
         }
 
         function fillGovs(rows) {
@@ -919,9 +919,9 @@ h1{font-weight:800}
                         <p class="text-sm font-extrabold text-sage-dark mt-1">${item.price * item.qty} ج.م</p>
                     </div>
                     <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-xl border border-cotton-border">
-                        <button onclick="updateQty('${item.key}', 1)" class="w-6 h-6 flex items-center justify-center font-bold text-earth hover:text-sage-dark">+</button>
+                        <button data-sx="qty" data-key="${esc(item.key)}" data-d="1" class="w-6 h-6 flex items-center justify-center font-bold text-earth hover:text-sage-dark">+</button>
                         <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                        <button onclick="updateQty('${item.key}', -1)" class="w-6 h-6 flex items-center justify-center font-bold text-earth hover:text-red-500">-</button>
+                        <button data-sx="qty" data-key="${esc(item.key)}" data-d="-1" class="w-6 h-6 flex items-center justify-center font-bold text-earth hover:text-red-500">-</button>
                     </div>
                 </div>
                 `;
@@ -1072,7 +1072,8 @@ h1{font-weight:800}
                 products = (pr.data || []).map(r => {
                     let colors = Array.isArray(r.colors) ? r.colors.filter(c => c && c.name) : [];
                     if (!colors.length) colors = [{ name: 'الافتراضي', hex: '#94B097', border: '#94B097', images: [] }];
-                    colors = colors.map(c => ({ name: c.name, name_en: c.name_en || '', hex: c.hex || '#94B097', border: c.border || c.hex || '#D1D5DB', images: Array.isArray(c.images) ? c.images.filter(Boolean) : [] }));
+                    const HEXOK = (v, d) => /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? v : d;
+                    colors = colors.map(c => ({ name: c.name, name_en: c.name_en || '', hex: HEXOK(c.hex, '#94B097'), border: HEXOK(c.border || c.hex, '#D1D5DB'), images: Array.isArray(c.images) ? c.images.filter(Boolean) : [] }));
                     return {
                         id: r.id, name: r.name, name_en: r.name_en || '', description_en: r.description_en || '', badge_en: r.badge_en || '', price: Number(r.price), description: r.description || '',
                         badge: r.badge || '', old_price: r.old_price ? Number(r.old_price) : null, category: r.category_id ? 'c' + r.category_id : 'none',
@@ -1313,7 +1314,7 @@ h1{font-weight:800}
                 <div class="flex items-start justify-between"><div><h3 class="text-xl font-extrabold text-earth">${esc(customer.name)}</h3><p class="text-xs text-earth-light mt-1"><span class="font-en font-bold">${esc(customer.code)}</span> • <span dir="ltr">${esc(customer.phone)}</span></p></div><button onclick="closeAccount()" class="p-2 text-earth-light" aria-label="إغلاق">✕</button></div>
                 <div class="grid grid-cols-2 gap-3 text-center"><div class="bg-sage-light rounded-2xl p-3"><b class="text-xl text-earth">${os.filter(o => o.status !== 'cancelled').length}</b><p class="text-xs text-earth-light">طلباتك</p></div><div class="bg-sage-light rounded-2xl p-3"><b class="text-xl text-earth">${live.length}</b><p class="text-xs text-earth-light">في الطريق ليك</p></div></div>
                 <button onclick="closeAccount(); openOrders()" class="w-full bg-earth text-white font-bold py-3 rounded-xl text-sm">📦 تتبّع طلباتي</button>
-                ${cps.length ? `<div><h4 class="font-bold text-earth text-sm mb-2">🎁 كوبوناتك الخاصة</h4>${cps.map(c => `<div class="flex items-center justify-between bg-cotton border border-dashed border-sage rounded-xl px-4 py-2 mb-2"><div><b class="font-en tracking-wider">${esc(c.code)}</b><p class="text-xs text-earth-light">خصم ${c.value}${c.kind === 'percent' ? '%' : ' ج.م'}${c.expires_at ? ' • لحد ' + fmtDate(c.expires_at) : ''}</p></div><button onclick="useCoupon('${esc(c.code)}')" class="px-4 py-1.5 bg-earth text-white text-xs font-bold rounded-full">استخدم</button></div>`).join('')}</div>` : ''}
+                ${cps.length ? `<div><h4 class="font-bold text-earth text-sm mb-2">🎁 كوبوناتك الخاصة</h4>${cps.map(c => `<div class="flex items-center justify-between bg-cotton border border-dashed border-sage rounded-xl px-4 py-2 mb-2"><div><b class="font-en tracking-wider">${esc(c.code)}</b><p class="text-xs text-earth-light">خصم ${c.value}${c.kind === 'percent' ? '%' : ' ج.م'}${c.expires_at ? ' • لحد ' + fmtDate(c.expires_at) : ''}</p></div><button data-sx="coupon" data-code="${esc(c.code)}" class="px-4 py-1.5 bg-earth text-white text-xs font-bold rounded-full">استخدم</button></div>`).join('')}</div>` : ''}
                 <div class="text-xs text-earth bg-cotton rounded-2xl p-4"><b>عنوانك المحفوظ</b><p class="text-earth-light mt-1">${customer.governorate ? esc([customer.address_details, customer.area, customer.city, customer.governorate].filter(Boolean).join('، ')) : 'لسه مفيش عنوان — هيتحفظ تلقائي مع أول طلب ليك وانت داخل بحسابك.'}</p></div>
                 ${live.length ? `<div><h4 class="font-bold text-earth text-sm mb-2">🚚 طلبات جارية</h4><div class="space-y-2">${live.map(orderCard).join('')}</div></div>` : ''}
                 <div><h4 class="font-bold text-earth text-sm mb-2">كل طلباتك</h4><div class="space-y-2">${done.map(orderCard).join('') || (live.length ? '' : '<p class="text-xs text-earth-light">لسه مفيش طلبات.</p>')}</div></div>
@@ -1542,6 +1543,16 @@ h1{font-weight:800}
         document.getElementById('cust-gov').addEventListener('change', () => { renderTotals(); onGov(); });
         document.getElementById('cust-city').addEventListener('change', () => onCity());
         document.getElementById('coupon-input').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+
+        // مستمع واحد للأزرار اللي بياناتها جاية من الـ DB (بدل onclick المضمّن) — القيم بتتقرا كنص خالص عبر dataset
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-sx]'); if (!b) return;
+            const a = b.dataset.sx;
+            if (a === 'size') return selectSize(+b.dataset.pid, b.dataset.size);
+            if (a === 'qty') return updateQty(b.dataset.key, +b.dataset.d);
+            if (a === 'pdpsize') return pdpSize(b.dataset.z);
+            if (a === 'coupon') return useCoupon(b.dataset.code);
+        });
 
         // إغلاق السلة بزرار Esc
         document.addEventListener('keydown', (e) => {
@@ -1801,7 +1812,7 @@ function drawPdp() {
         <div class="pdp-sec"><span class="pdp-lbl">اللون: <b>${esc(sel.color.name)}</b></span>
           <div class="pdp-sw">${p.colors.map((c, i) => `<button type="button" onclick="pdpColor(${i})" class="tap-swatch pdp-swatch${sel.color.name === c.name ? ' on' : ''}" style="background-color:${esc(c.hex)};border:1px solid ${esc(c.border)}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div></div>
         <div class="pdp-sec"><span class="pdp-lbl">المقاس: ${chartOf(p) ? `<button type="button" class="pdp-chart" onclick="openSizes(${p.id})">📏 جدول المقاسات</button>` : ''}</span>
-          <div class="pdp-sizes">${p.sizes.map(z => { const left = stockFor(p.id, z, sel.color.name), out = left === 0; return `<button type="button" ${out ? 'disabled' : ''} onclick="pdpSize('${esc(z)}')" class="pdp-size${sel.size === z ? ' on' : ''}${out ? ' out' : ''}">${esc(z)}${left > 0 && left <= 3 ? `<small>باقي ${left}</small>` : ''}</button>`; }).join('')}</div></div>
+          <div class="pdp-sizes">${p.sizes.map(z => { const left = stockFor(p.id, z, sel.color.name), out = left === 0; return `<button type="button" ${out ? 'disabled' : ''} data-sx="pdpsize" data-z="${esc(z)}" class="pdp-size${sel.size === z ? ' on' : ''}${out ? ' out' : ''}">${esc(z)}${left > 0 && left <= 3 ? `<small>باقي ${left}</small>` : ''}</button>`; }).join('')}</div></div>
         <button type="button" onclick="addToCart(${p.id});drawPdpKeep()" class="pdp-add">أضف للسلة</button>
         <ul class="trust trust-pdp"><li><span aria-hidden="true">💵</span> <span>الدفع عند الاستلام</span></li><li><span aria-hidden="true">🔄</span> <span>استبدال خلال 14 يوم</span></li><li><span aria-hidden="true">🚚</span> <span>شحن لكل المحافظات</span></li></ul>
         <button type="button" class="pdp-share" onclick="shareProduct(${p.id})">🔗 مشاركة</button>
@@ -1908,7 +1919,7 @@ function drawAccount() {
       ${loy}
       <section class="ac-sec"><div class="ac-row"><h4>بياناتي</h4>${ACCT.edit ? '' : '<button type="button" class="ac-lnk" onclick="ACCT.edit=true;ACCT.msg=null;drawAccount()">تعديل بياناتي</button>'}</div>
         ${ACCT.edit ? edit : `<p class="ac-addr">📍 ${addr ? esc(addr) : 'لسه مفيش عنوان — هيتحفظ تلقائي مع أول طلب ليك وانت داخل بحسابك.'}</p>`}</section>
-      ${cps.length ? `<section class="ac-sec"><h4>🎁 كوبوناتك الخاصة</h4>${cps.map(c => `<div class="ac-cp"><b class="font-en" data-notr>${esc(c.code)}</b><span>${c.value}${c.kind === 'percent' ? '%' : ' ج.م'}</span><button type="button" onclick="useCoupon('${esc(c.code)}')">استخدم</button></div>`).join('')}</section>` : ''}
+      ${cps.length ? `<section class="ac-sec"><h4>🎁 كوبوناتك الخاصة</h4>${cps.map(c => `<div class="ac-cp"><b class="font-en" data-notr>${esc(c.code)}</b><span>${c.value}${c.kind === 'percent' ? '%' : ' ج.م'}</span><button type="button" data-sx="coupon" data-code="${esc(c.code)}">استخدم</button></div>`).join('')}</section>` : ''}
       <section class="ac-sec"><h4>طلباتك</h4>${os.map(acctOrderRow).join('') || '<p class="ac-hint">لسه مفيش طلبات.</p>'}</section>
       <button type="button" onclick="doLogout()" class="${BTN} border border-cotton-border bg-white text-earth">تسجيل الخروج</button>
     </div>`;
