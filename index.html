@@ -1042,7 +1042,7 @@ html.pg #toast{z-index:90}
                 console.error('Supabase Error:', err);
                 let message = 'حدث خطأ أثناء إرسال الطلب، تأكد من اتصالك بالإنترنت وحاول مرة أخرى.';
                 const em = (err && typeof err.message === 'string') ? err.message : '';
-                if (em.includes('too many orders')) {
+                if (em.includes('too many orders') || em.includes('طلبات كتير')) {
                     message = 'تم إرسال طلبات كثيرة بنفس الرقم، حاول مرة أخرى بعد قليل.';
                 } else if (em.includes('out of stock')) {
                     message = 'نفد المخزون من أحد المنتجات. راجع السلة وجرّب تاني.';
@@ -1055,7 +1055,7 @@ html.pg #toast{z-index:90}
                     message = 'كود الخصم ده خاص بعميل تاني.';
                     coupon = null;
                     renderTotals();
-                } else if (em.includes('busy')) {
+                } else if (em.includes('busy') || em.includes('ضغط عالي')) {
                     message = 'الموقع مشغول لحظات، جرّب بعد دقيقة.';
                 }
                 errorBox.textContent = message;
