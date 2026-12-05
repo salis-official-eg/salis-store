@@ -432,6 +432,20 @@ html.pg #toast{z-index:90}
 #theme-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:#fff;border:1px solid #EAE7E0;color:#5A5750;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 #theme-btn:hover{border-color:#94B097;color:#5f7d63}
 #theme-btn svg{width:19px;height:19px;display:block}
+/* mobile header: keep the logo readable, buttons icon-only below sm */
+@media (max-width:639px){
+#nav-inner{padding-left:12px;padding-right:12px}
+#nav-inner>.shrink-0{gap:4px}
+#nav-inner .shrink-0>button{padding-left:10px;padding-right:10px}
+#acct-label{display:none}
+}
+/* very small screens (<=360): round 36px icon buttons, badge overlaid */
+@media (max-width:360px){
+#nav-inner>.shrink-0{gap:2px}
+#nav-inner .shrink-0>button{width:36px;height:36px;padding:0;justify-content:center;border-radius:9999px}
+#nav-inner .lang-btn{min-width:36px;font-size:.75rem}
+#cart-badge{position:absolute;top:-4px;left:-4px}
+}
 [data-theme=dark] #theme-btn{background:#241E17;border-color:#352D24;color:#EFE7DA}
 [data-theme=dark] #theme-btn:hover{border-color:#9CB79F;color:#A8C4AB}
 
@@ -451,8 +465,8 @@ html.pg #toast{z-index:90}
 
     <!-- Navbar -->
     <header class="bg-cotton border-b border-cotton-border">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+        <div id="nav-inner" class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
                 <div class="w-11 h-11 rounded-2xl bg-sage-light flex items-center justify-center transition-transform group-hover:scale-105">
                     <svg viewBox="0 0 100 100" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M44 35C44 27 36 23 29 26C22 29 22 39 29 44C36 49 46 53 45 63C44 72 34 76 26 73C19 70 18 63 21 58" stroke="#94B097" stroke-width="9" stroke-linecap="round"/>
@@ -611,7 +625,7 @@ html.pg #toast{z-index:90}
                 <div id="cart-items" class="space-y-4">
                 </div>
 
-                <form id="checkout-form" onsubmit="submitOrder(event)" class="hidden pt-6 border-t border-cotton-border space-y-4">
+                <form id="checkout-form" onsubmit="submitOrder(event)" novalidate class="hidden pt-6 border-t border-cotton-border space-y-4">
                     <h4 class="font-bold text-earth text-base">بيانات التوصيل (الدفع عند الاستلام)</h4>
                     <div id="login-hint"></div>
                     <div>
@@ -710,20 +724,20 @@ html.pg #toast{z-index:90}
             b.setAttribute('aria-label', label);
             b.setAttribute('title', label);
         }
-        function applyTheme(t, save) {
+        function applyMode(t, save) {
             document.documentElement.setAttribute('data-theme', t);
             const m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', t === 'dark' ? '#17130F' : '#94B097');
             if (save) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
             paintThemeBtn();
         }
-        function toggleTheme() { applyTheme(themeNow() === 'dark' ? 'light' : 'dark', true); }
+        function toggleTheme() { applyMode(themeNow() === 'dark' ? 'light' : 'dark', true); }
         try {
             const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
-            const onSys = () => { let sv = null; try { sv = localStorage.getItem(THEME_KEY); } catch (e) {} if (!sv) applyTheme(mq.matches ? 'dark' : 'light', false); };
+            const onSys = () => { let sv = null; try { sv = localStorage.getItem(THEME_KEY); } catch (e) {} if (!sv) applyMode(mq.matches ? 'dark' : 'light', false); };
             if (mq) (mq.addEventListener ? mq.addEventListener('change', onSys) : mq.addListener(onSys));
         } catch (e) {}
-        applyTheme(themeNow(), false);
+        applyMode(themeNow(), false);
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintThemeBtn); else paintThemeBtn();
         window.addEventListener('load', paintThemeBtn);
 
@@ -1236,8 +1250,32 @@ html.pg #toast{z-index:90}
                 return;
             }
 
+            // تحقق واضح بالعربي قبل الإرسال (بدل رسايل المتصفح)
+            const fieldError = (msg, el) => {
+                errorBox.textContent = msg;
+                errorBox.classList.remove('hidden');
+                if (el && el.focus) { try { el.focus({ preventScroll: false }); } catch (e) {} }
+            };
+            const nameV = document.getElementById('cust-name').value.trim();
+            const phoneV = normalizeDigits(document.getElementById('cust-phone').value.trim());
+            const govV = document.getElementById('cust-gov').value;
+            const addrV = document.getElementById('cust-address').value.trim();
             const cityV = choiceVal('city'), areaV = choiceVal('area');
-            if (!cityV || !areaV) { errorBox.textContent = 'اختر المحافظة ثم المدينة ثم المنطقة.'; errorBox.classList.remove('hidden'); return; }
+            if (nameV.length < 2) { fieldError('اكتب الاسم صح', document.getElementById('cust-name')); return; }
+            if (!/^01[0125][0-9]{8}$/.test(phoneV)) { fieldError('اكتب رقم موبايل مصري صحيح من 11 رقم، مثال: 01012345678', document.getElementById('cust-phone')); return; }
+            if (!govV) { fieldError('اختر المحافظة', document.getElementById('cust-gov')); return; }
+            if (!cityV) { fieldError('اختر المدينة / المركز', document.getElementById('cust-city')); return; }
+            if (!areaV) { fieldError('اختر المنطقة / الحي', document.getElementById('cust-area')); return; }
+            if (addrV.length < 3) { fieldError('اكتب العنوان بالتفصيل', document.getElementById('cust-address')); return; }
+            // لو مقاس في السلة خلص من المخزون، قول للعميل أنهي صنف قبل ما نبعت للسيرفر
+            const short = cart.find(it => stockFor(it.id, it.size, it.color) < it.qty);
+            if (short) {
+                const left = stockFor(short.id, short.size, short.color);
+                fieldError(left <= 0
+                    ? 'نفد المخزون من "' + short.name + '" مقاس ' + short.size + '. شيله من السلة أو اختار مقاس تاني.'
+                    : 'المتاح من "' + short.name + '" مقاس ' + short.size + ' هو ' + left + ' قطعة بس. قلّل الكمية من السلة.');
+                return;
+            }
             submitBtn.disabled = true;
             Trk.ev('checkout');
             submitBtn.innerHTML = '<span>جاري تسجيل طلبك...</span>';
@@ -1247,9 +1285,9 @@ html.pg #toast{z-index:90}
             const orderData = {
                 customer_name: document.getElementById('cust-name').value.trim(),
                 customer_phone: normalizeDigits(document.getElementById('cust-phone').value),
-                customer_address: `${document.getElementById('cust-address').value.trim()} — ${areaV}، ${cityV}، ${document.getElementById('cust-gov').value}`,
+                customer_address: `${addrV} — ${areaV}، ${cityV}، ${govV}`,
                 token: customerToken,
-                governorate: document.getElementById('cust-gov').value,
+                governorate: govV,
                 coupon_code: coupon ? coupon.code : null,
                 items: cart.map(item => ({
                     id: item.id,
@@ -1267,24 +1305,32 @@ html.pg #toast{z-index:90}
 
                 const { data, error } = await supabaseClient.rpc('place_order', { p: orderData });
                 if (error) throw error;
+                if (!data || !data.id) throw new Error((data && (data.error || data.message)) || 'order-refused');
                 saveCustomerAfterOrder();
                 showOrderSuccess(data && data.id);
                 if (data && data.token) { if (!customerToken) addGuestToken(data.token); resetAfterOrder(); openOrderPage({ token: data.token, fresh: true }); }
             } catch (err) {
                 console.error('Supabase Error:', err);
                 let message = 'حدث خطأ أثناء إرسال الطلب، تأكد من اتصالك بالإنترنت وحاول مرة أخرى.';
-                const em = (err && typeof err.message === 'string') ? err.message : '';
+                const raw = (err && typeof err.message === 'string') ? err.message : '';
+                const em = raw.toLowerCase();
                 if (em.includes('too many orders') || em.includes('طلبات كتير')) {
                     message = 'تم إرسال طلبات كثيرة بنفس الرقم، حاول مرة أخرى بعد قليل.';
-                } else if (em.includes('out of stock')) {
-                    message = 'نفد المخزون من أحد المنتجات. راجع السلة وجرّب تاني.';
-                    loadStoreData().then(() => renderProducts(document.querySelector('.filter-btn.active')?.dataset.cat || 'all'));
-                } else if (em.includes('invalid coupon')) {
-                    message = 'كود الخصم لم يعد صالحاً. شيله من الخانة وجرّب تاني.';
+                } else if (em.includes('out of stock') || em.includes('stock') || em.includes('نفد') || em.includes('مخزون')) {
+                    const detail = raw.includes(':') ? raw.split(':').slice(1).join(':').trim() : '';
+                    message = detail
+                        ? 'نفد المخزون من ' + detail + '. شيله من السلة أو اختار مقاس أو لون تاني.'
+                        : 'نفد المخزون من أحد المنتجات. راجع السلة وجرّب تاني.';
+                    errorBox.textContent = message;
+                    errorBox.classList.remove('hidden');
+                    try { loadStoreData().then(() => renderProducts(document.querySelector('.filter-btn.active')?.dataset.cat || 'all')); } catch (e) {}
+                    return;
+                } else if (em.includes('خاص بعميل') || em.includes('another customer')) {
+                    message = 'كود الخصم ده خاص بعميل تاني.';
                     coupon = null;
                     renderTotals();
-                } else if (em.includes('خاص بعميل')) {
-                    message = 'كود الخصم ده خاص بعميل تاني.';
+                } else if (em.includes('coupon') || em.includes('الكود') || em.includes('كود الخصم')) {
+                    message = 'كود الخصم لم يعد صالحاً. شيله من الخانة وجرّب تاني.';
                     coupon = null;
                     renderTotals();
                 } else if (em.includes('busy') || em.includes('ضغط عالي')) {
@@ -1292,6 +1338,7 @@ html.pg #toast{z-index:90}
                 }
                 errorBox.textContent = message;
                 errorBox.classList.remove('hidden');
+                try { errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<span>تأكيد الطلب الآن</span>';
