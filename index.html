@@ -498,7 +498,7 @@ html.pg #toast{z-index:90}
                         <p id="coupon-msg" class="text-xs mt-1 font-bold"></p>
                     </div>
                     <div style="position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true">
-                        <input type="text" id="cust-company-url" name="company_url" tabindex="-1" autocomplete="off">
+                        <input type="text" id="hp-2f9c" name="hp_2f9c" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                     </div>
                     <div id="order-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-3 rounded-xl border border-red-200"></div>
                     <button type="submit" id="submit-btn" class="w-full bg-sage hover:bg-sage-dark text-white font-bold py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
@@ -1031,9 +1031,13 @@ html.pg #toast{z-index:90}
 
             if (submitBtn.disabled || cart.length === 0) return;
 
-            // فخ للبوتات: حقل مخفي عن الزوار، لو اتملى يبقى مش إنسان
-            if (document.getElementById('cust-company-url').value.trim() !== '') {
-                showOrderSuccess();
+            // فخ للبوتات: حقل مخفي عن الزوار، لو اتملى يبقى مش إنسان.
+            // لو مدير كلمات السر عبّاه لعميل حقيقي، منوريهوش نجاح كاذب: نفضيه ونطلب منه يجرّب تاني.
+            const hpEl = document.getElementById('hp-2f9c');
+            if (hpEl && hpEl.value.trim() !== '') {
+                hpEl.value = '';
+                errorBox.textContent = 'حدث خطأ غير متوقع، اضغط تأكيد الطلب تاني.';
+                errorBox.classList.remove('hidden');
                 return;
             }
 
