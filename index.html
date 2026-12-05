@@ -328,7 +328,7 @@ html.pg #toast{z-index:90}
                 <a href="#contact" class="text-earth hover:text-sage-dark transition-colors">تواصل معنا</a>
             </nav>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0"><button id="lang-btn" data-notr type="button" onclick="toggleLang()" class="lang-btn">EN</button><button id="orders-btn" onclick="openOrders()" aria-label="طلباتي" class="hidden items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="text-sm font-bold text-earth hidden sm:inline">طلباتي</span></button><button onclick="openAccount()" aria-label="حسابي" class="flex items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/></svg><span id="acct-label" class="acct-name text-sm font-bold text-earth max-w-[80px] truncate">دخول</span></button><button onclick="toggleCart()" aria-label="فتح السلة" class="relative flex items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0"><button id="mnav-btn" type="button" onclick="toggleMnav()" aria-label="القائمة" aria-controls="mnav" aria-expanded="false" class="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white border border-cotton-border hover:border-sage transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="lang-btn" data-notr type="button" onclick="toggleLang()" class="lang-btn">EN</button><button id="orders-btn" onclick="openOrders()" aria-label="طلباتي" class="hidden items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="text-sm font-bold text-earth hidden sm:inline">طلباتي</span></button><button onclick="openAccount()" aria-label="حسابي" class="flex items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"/></svg><span id="acct-label" class="acct-name text-sm font-bold text-earth max-w-[80px] truncate">دخول</span></button><button onclick="toggleCart()" aria-label="فتح السلة" class="relative flex items-center gap-2 bg-white border border-cotton-border hover:border-sage px-3 sm:px-4 py-2.5 rounded-full shadow-sm transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-earth" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
@@ -336,7 +336,14 @@ html.pg #toast{z-index:90}
                 <span id="cart-badge" class="bg-sage text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
             </button></div>
         </div>
-    </header></div>
+    </header>
+    <div id="mnav" class="hidden md:hidden bg-cotton border-b border-cotton-border">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 py-1 flex flex-col text-sm font-semibold">
+            <a href="#products" onclick="closeMnav()" class="py-3 border-b border-cotton-border/60 text-earth">المنتجات</a>
+            <a href="#features" onclick="closeMnav()" class="py-3 border-b border-cotton-border/60 text-earth">ليـه سَلِسْ؟</a>
+            <a href="#contact" onclick="closeMnav()" class="py-3 text-earth">تواصل معنا</a>
+        </nav>
+    </div></div>
 
     <section id="hero-slider" class="hs hidden" aria-label="Salis" aria-roledescription="carousel"><div id="hs-track" class="hs-track"></div><div id="hs-dots" class="hs-dots"></div></section>
 
@@ -1710,6 +1717,14 @@ function startI18n() {
   });
   _obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: _ATTRS });
 }
+function toggleMnav() {
+  const p = $id('mnav'), b = $id('mnav-btn'); if (!p) return;
+  const willOpen = p.classList.contains('hidden');
+  p.classList.toggle('hidden', !willOpen);
+  if (b) b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+function closeMnav() { const p = $id('mnav'), b = $id('mnav-btn'); if (p) p.classList.add('hidden'); if (b) b.setAttribute('aria-expanded', 'false'); }
+
 /* hero photo: show a real product image next to the headline when no hero slide is active */
 function initHeroPhoto() {
   const box = $id('hero-photo'), img = $id('hero-photo-img');
