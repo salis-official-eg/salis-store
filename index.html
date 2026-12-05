@@ -628,11 +628,19 @@ html.pg #toast{z-index:90}
         const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
         let stockRows = [];
         let shippingRates = [];
-        let storeSettings = { default_shipping_fee: 0, free_shipping_over: null, whatsapp_number: '201096547794' };
+        // رقم الدعم الرسمي: بيتقرا من store_settings.whatsapp_number وقت التشغيل،
+        // والرقم ده fallback بس لو الإعدادات مجابتش حاجة.
+        const SUPPORT_WA_FALLBACK = '201096547794';
+        let storeSettings = { default_shipping_fee: 0, free_shipping_over: null, whatsapp_number: SUPPORT_WA_FALLBACK };
         let coupon = null; // { code, discount }
 
+        function supportNumber() {
+            const n = String((storeSettings && storeSettings.whatsapp_number) || '').replace(/\D/g, '');
+            return n || SUPPORT_WA_FALLBACK;
+        }
+
         function waLink(text) {
-            return 'https://wa.me/' + storeSettings.whatsapp_number + '?text=' + encodeURIComponent(text);
+            return 'https://wa.me/' + supportNumber() + '?text=' + encodeURIComponent(text);
         }
 
         // المتاح من صنف معين. المنتج اللي ملوش مخزون متسجل بيتباع بدون حد
@@ -1398,7 +1406,6 @@ html.pg #toast{z-index:90}
 
 
         /* ===== صفحة الطلب / متابعة الحالة ===== */
-        const SUPPORT_WA = '201096620386';
         const LOGO_SVG = '<svg viewBox="0 0 100 100" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 35C44 27 36 23 29 26C22 29 22 39 29 44C36 49 46 53 45 63C44 72 34 76 26 73C19 70 18 63 21 58" stroke="#94B097" stroke-width="9" stroke-linecap="round"/><path d="M45 55C58 52 72 41 72 26C72 16 63 13 57 20C50 28 49 52 60 66C68 75 79 71 85 63" stroke="#94B097" stroke-width="9" stroke-linecap="round"/></svg>';
         const GK = 'salis_guest_orders';
         const guestTokens = () => { try { const a = JSON.parse(localStorage.getItem(GK) || '[]'); return Array.isArray(a) ? a.filter(t => typeof t === 'string').slice(0, 10) : []; } catch (e) { return []; } };
@@ -1408,7 +1415,7 @@ html.pg #toast{z-index:90}
             renderAcctBtn();
         }
         const OP = { guest: false, canBack: false, glist: [], gmap: {}, token: null, order: null, mode: 'list', edit: false, cancel: false, busy: false, fresh: false, msg: null, form: null, loading: false, failed: false, timer: null };
-        const supportLink = o => 'https://wa.me/' + SUPPORT_WA + '?text=' + encodeURIComponent(o ? 'أهلاً سَلِسْ، عندي استفسار بخصوص طلبي ' + orderCode(o.id) : 'أهلاً سَلِسْ، عندي استفسار');
+        const supportLink = o => 'https://wa.me/' + supportNumber() + '?text=' + encodeURIComponent(o ? 'أهلاً سَلِسْ، عندي استفسار بخصوص طلبي ' + orderCode(o.id) : 'أهلاً سَلِسْ، عندي استفسار');
         const fmtShort = d => d ? new Date(d).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) : '';
         const BTN = 'w-full font-bold py-3 rounded-xl text-sm transition-all disabled:opacity-50';
 
