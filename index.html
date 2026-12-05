@@ -271,6 +271,7 @@ h1{font-weight:800}
 .hero-photo{width:100%;max-width:23rem;margin:0 auto}
 .hero-photo img{width:100%;height:clamp(220px,58vw,320px);object-fit:cover;border-radius:1.5rem;box-shadow:0 16px 36px -18px rgba(90,87,80,.55);display:block}
 @media(min-width:768px){.hero-wrap{flex-direction:row;align-items:center;gap:2.4rem}.hero-copy{flex:1 1 56%}.hero-photo{flex:1 1 44%;max-width:none;margin:0}.hero-photo img{height:clamp(280px,30vw,390px)}}
+@media(max-width:767px){.hero-photo{order:-1;max-width:100%}.hero-photo img{height:clamp(200px,52vw,260px)}}
 /* trust strip */
 .trust{list-style:none;margin:1.3rem auto 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;justify-content:center;font-size:.8125rem;font-weight:600;color:var(--muted)}
 .trust li{display:inline-flex;align-items:center;gap:.3rem}
