@@ -568,6 +568,7 @@ html.pg #toast{z-index:90}
         let products = [];
         let categories = [];
         let catalogError = false;
+        let catalogLoaded = false;
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
         let selectedState = {};
@@ -793,10 +794,25 @@ html.pg #toast{z-index:90}
             document.getElementById('preview-' + productId).querySelector('.pv').innerHTML = previewHTML(product, sel);
         }
 
+        async function retryCatalog() {
+            const grid = document.getElementById('products-grid');
+            if (grid) grid.innerHTML = `<p class="col-span-full text-center py-16 text-earth-light font-bold">جاري تحميل المنتجات…</p>`;
+            try {
+                await Promise.all([loadCatalog(), loadStoreData()]);
+            } finally {
+                renderProducts(renderCategories());
+            }
+        }
+
         function renderProducts(filter = 'all') {
             const grid = document.getElementById('products-grid');
             if (catalogError) {
-                grid.innerHTML = `<div class="col-span-full text-center py-16 text-earth-light"><p class="font-bold mb-3">تعذر تحميل المنتجات الآن</p><button onclick="location.reload()" class="px-6 py-2 bg-earth text-white text-sm font-bold rounded-full">إعادة المحاولة</button></div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-16 text-earth-light"><p class="font-bold mb-3">تعذر تحميل المنتجات الآن</p><button onclick="retryCatalog()" class="px-6 py-2 bg-earth text-white text-sm font-bold rounded-full">إعادة المحاولة</button></div>`;
+                return;
+            }
+            // الكتالوج لسه ما وصلش: ده تحميل بطيء، مش "مفيش منتجات"
+            if (!catalogLoaded) {
+                grid.innerHTML = `<div class="col-span-full text-center py-16 text-earth-light"><p class="font-bold mb-3">جاري تحميل المنتجات…</p><button onclick="retryCatalog()" class="px-6 py-2 bg-earth text-white text-sm font-bold rounded-full">إعادة المحاولة</button></div>`;
                 return;
             }
             const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
@@ -1115,6 +1131,7 @@ html.pg #toast{z-index:90}
         const KNOWN_TYPES = ['tshirt', 'vest', 'boxer', 'pack'];
         async function loadCatalog() {
             catalogError = false;
+            catalogLoaded = false;
             try {
                 if (!supabaseClient) throw new Error('supabase-unavailable');
                 const [pr, ct] = await Promise.all([
@@ -1135,6 +1152,7 @@ html.pg #toast{z-index:90}
                         sizes: Array.isArray(r.sizes) && r.sizes.length ? r.sizes : ['M', 'L', 'XL', '2XL', '3XL']
                     };
                 });
+                catalogLoaded = true;
             } catch (e) {
                 console.error('Catalog load failed:', e);
                 catalogError = true;
@@ -1143,6 +1161,8 @@ html.pg #toast{z-index:90}
             cart = loadCart();
             initSelected();
             saveCart();
+            // لو الكتالوج وصل بعد ما المهلة خلصت، نرسمه فوراً بدل ما الزائر يفضل على رسالة الخطأ
+            if (catalogLoaded && document.getElementById('products-grid')) renderProducts(renderCategories());
         }
 
         function renderCategories() {
