@@ -56,6 +56,14 @@
         .font-en {
             font-family: 'Outfit', sans-serif;
         }
+
+        /* skeleton loading */
+        @keyframes skelShine { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+        .skel { background: linear-gradient(90deg, #EFEDE7 25%, #F7F6F2 37%, #EFEDE7 63%); background-size: 200% 100%; animation: skelShine 1.3s ease-in-out infinite; border-radius: .9rem; }
+        [data-theme=dark] .skel { background: linear-gradient(90deg, #24201A 25%, #2E2822 37%, #24201A 63%); background-size: 200% 100%; }
+        .skel-card { background: #fff; border: 1px solid var(--cotton-border, #EAE7E0); border-radius: 1.5rem; padding: .75rem; }
+        [data-theme=dark] .skel-card { background: #201B15; border-color: #332C24; }
+        @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -611,6 +619,9 @@ html.pg #toast{z-index:90}
 
             <!-- Products Grid -->
             <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="skel-card"><div class="skel" style="height:15rem;border-radius:1rem"></div><div class="skel mt-3" style="height:.9rem;width:70%"></div><div class="skel mt-2" style="height:.9rem;width:40%"></div></div>
+                <div class="skel-card"><div class="skel" style="height:15rem;border-radius:1rem"></div><div class="skel mt-3" style="height:.9rem;width:70%"></div><div class="skel mt-2" style="height:.9rem;width:40%"></div></div>
+                <div class="skel-card"><div class="skel" style="height:15rem;border-radius:1rem"></div><div class="skel mt-3" style="height:.9rem;width:70%"></div><div class="skel mt-2" style="height:.9rem;width:40%"></div></div>
             </div>
         </div>
     </section>
@@ -1051,7 +1062,9 @@ html.pg #toast{z-index:90}
             }
             // الكتالوج لسه ما وصلش: ده تحميل بطيء، مش "مفيش منتجات"
             if (!catalogLoaded) {
-                grid.innerHTML = `<div class="col-span-full text-center py-16 text-earth-light"><p class="font-bold mb-3">جاري تحميل المنتجات…</p><button onclick="retryCatalog()" class="px-6 py-2 bg-earth text-white text-sm font-bold rounded-full">إعادة المحاولة</button></div>`;
+                if (!grid.querySelector('.skel-card')) {
+                    grid.innerHTML = Array.from({ length: 3 }).map(() => `<div class="skel-card"><div class="skel" style="height:15rem;border-radius:1rem"></div><div class="skel mt-3" style="height:.9rem;width:70%"></div><div class="skel mt-2" style="height:.9rem;width:40%"></div></div>`).join('');
+                }
                 return;
             }
             const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
