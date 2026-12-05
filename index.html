@@ -265,6 +265,10 @@ h1{font-weight:800}
 .hero-btn:hover{background:var(--accent-dark)}
 .hero-link{color:var(--sage-ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:.6rem .8rem}
 @media(min-width:640px){.hero-h1{font-size:2.2rem}#hero-static{padding:3rem 0 3rem}}
+.hero-wrap{display:flex;flex-direction:column;gap:1.5rem;align-items:center}
+.hero-photo{width:100%;max-width:23rem;margin:0 auto}
+.hero-photo img{width:100%;height:clamp(220px,58vw,320px);object-fit:cover;border-radius:1.5rem;box-shadow:0 16px 36px -18px rgba(90,87,80,.55);display:block}
+@media(min-width:768px){.hero-wrap{flex-direction:row;align-items:center;gap:2.4rem}.hero-copy{flex:1 1 56%}.hero-photo{flex:1 1 44%;max-width:none;margin:0}.hero-photo img{height:clamp(280px,30vw,390px)}}
 /* trust strip */
 .trust{list-style:none;margin:1.3rem auto 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;justify-content:center;font-size:.8125rem;font-weight:600;color:var(--muted)}
 .trust li{display:inline-flex;align-items:center;gap:.3rem}
@@ -338,7 +342,9 @@ html.pg #toast{z-index:90}
 
     <!-- Hero Section -->
     <section id="hero-static" class="relative overflow-hidden">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="hero-wrap">
+            <div class="hero-copy text-center">
             <span class="hero-chip">قطن مصري 100%</span>
             <h1 data-cms="hero_title" class="hero-h1">نعومة القطن المصري الصافي.. مصممة لراحتك في كل لحظة</h1>
             <p data-cms="hero_sub" class="hero-sub">ملابس داخلية وبيزيكس قطنية 100% بخياطة ناعمة لا تسبب أي احتكاك، وتهوية مثالية تدوم طوال اليوم.</p>
@@ -347,6 +353,9 @@ html.pg #toast{z-index:90}
                 <a href="#features" class="hero-link">اعرف أكتر عن خاماتنا</a>
             </div>
             <ul class="trust"><li><span aria-hidden="true">💵</span> <span>الدفع عند الاستلام</span></li><li><span aria-hidden="true">🔄</span> <span>استبدال خلال 14 يوم</span></li><li><span aria-hidden="true">🚚</span> <span>شحن لكل المحافظات</span></li></ul>
+            </div>
+            <div id="hero-photo" class="hero-photo hidden"><img id="hero-photo-img" alt="" width="720" height="720" fetchpriority="high" decoding="async"></div>
+            </div>
         </div>
     </section>
 
@@ -1137,6 +1146,7 @@ html.pg #toast{z-index:90}
             new Promise(resolve => setTimeout(resolve, 8000))
         ]).finally(() => {
             renderProducts(renderCategories());
+            initHeroPhoto();
             updateCartUI();
             registerDyn(); loadContent();
             initCustomer(); routeInit(); applyLang();
@@ -1700,6 +1710,17 @@ function startI18n() {
   });
   _obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: _ATTRS });
 }
+/* hero photo: show a real product image next to the headline when no hero slide is active */
+function initHeroPhoto() {
+  const box = $id('hero-photo'), img = $id('hero-photo-img');
+  if (!box || !img) return;
+  const p = (products || []).find(x => (x.colors || []).some(c => (c.images || []).length));
+  if (!p) return;
+  const c = p.colors.find(x => (x.images || []).length);
+  img.src = c.images[0]; img.alt = p.name;
+  box.classList.remove('hidden');
+}
+
 function toggleLang() {
   LANG = LANG === 'en' ? 'ar' : 'en';
   applyLang();
