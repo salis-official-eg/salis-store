@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://salis-store-eg.vercel.app/sitemap.xml
